@@ -1,65 +1,104 @@
-import Image from "next/image";
+import Link from 'next/link'
+import { cookies } from 'next/headers'
 
-export default function Home() {
+export default async function Home({
+  searchParams
+}: {
+  searchParams: Promise<{ error?: string }>
+}) {
+  const { error } = await searchParams
+  const store = await cookies()
+  const igConnected = Boolean(store.get('ig_token')?.value)
+  const fbConnected = Boolean(store.get('fb_token')?.value)
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
+    <main className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
+      <div className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center px-6 py-16 text-center">
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          Social posts — owner connect
+        </h1>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
+          Official, free Meta flows. Connect your own accounts and pull your latest
+          posts. Instagram requires a <span className="font-semibold">Business/Creator</span>{' '}
+          account; Facebook reads posts from a <span className="font-semibold">Page</span> you
+          manage (not a personal profile).
+        </p>
+
+        {error ? (
+          <div className="mt-6 w-full max-w-md rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            {error}
+          </div>
+        ) : null}
+
+        <div className="mt-10 grid w-full gap-5 sm:grid-cols-2">
+          {/* Instagram */}
+          <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-fuchsia-500 via-pink-500 to-amber-400 text-2xl">
+              📸
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Instagram</h2>
+              <p className="mt-1 text-xs text-slate-500">Your own Business/Creator posts</p>
+            </div>
             <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="/api/instagram/auth"
+              className="w-full rounded-xl bg-gradient-to-tr from-fuchsia-600 to-pink-500 px-5 py-2.5 text-sm font-semibold text-white"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
+              {igConnected ? 'Reconnect Instagram' : 'Connect Instagram'}
+            </a>
+            {igConnected ? (
+              <div className="flex items-center gap-3 text-sm">
+                <Link href="/posts" className="font-medium text-slate-700 hover:text-slate-900">
+                  View posts
+                </Link>
+                <span className="text-slate-300">·</span>
+                <a
+                  href="/api/instagram/disconnect"
+                  className="font-medium text-slate-400 hover:text-slate-700"
+                >
+                  Disconnect
+                </a>
+              </div>
+            ) : null}
+          </div>
+
+          {/* Facebook */}
+          <div className="flex flex-col items-center gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1877F2] text-2xl text-white">
+              f
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">Facebook</h2>
+              <p className="mt-1 text-xs text-slate-500">Posts from a Page you manage</p>
+            </div>
             <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              href="/api/facebook/auth"
+              className="w-full rounded-xl bg-[#1877F2] px-5 py-2.5 text-sm font-semibold text-white"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {fbConnected ? 'Reconnect Facebook' : 'Connect Facebook'}
+            </a>
+            {fbConnected ? (
+              <div className="flex items-center gap-3 text-sm">
+                <Link href="/facebook" className="font-medium text-slate-700 hover:text-slate-900">
+                  View posts
+                </Link>
+                <span className="text-slate-300">·</span>
+                <a
+                  href="/api/facebook/disconnect"
+                  className="font-medium text-slate-400 hover:text-slate-700"
+                >
+                  Disconnect
+                </a>
+              </div>
+            ) : null}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+
+        <p className="mt-10 max-w-md text-xs leading-relaxed text-slate-400">
+          Prototype for woneview. Requires a Meta app with the Instagram and Facebook
+          Login products configured. See README.md for setup.
+        </p>
+      </div>
+    </main>
+  )
 }
